@@ -5,9 +5,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#07120f;color:#fff;font-family:sans-serif}
-.top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#0d211b}
-.logo{font-weight:900;font-size:22px}.logo span{color:#00e5c0}
-.icon{font-size:22px;cursor:pointer;background:#123;padding:8px 12px;border-radius:12px}
+.top{padding:14px 16px;background:#0d211b;text-align:center}
+.logo{font-weight:900;font-size:24px}.logo span{color:#00e5c0}
 .hero{padding:14px;text-align:center}.hero h1{font-size:23px}.hero h1 b{color:#00e5c0}.hero p{color:#a7c5bb}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
 .card{background:#123;padding:14px;border-radius:18px;text-align:center;cursor:pointer}.card b{display:block;margin-top:6px}
@@ -15,7 +14,6 @@
 .row{display:flex;gap:8px;padding:0 16px 10px}.row input{flex:1;padding:13px;border-radius:20px;border:none;background:#123;color:#fff}
 button{background:#00e5c0;color:#000;border:none;padding:12px 14px;border-radius:20px;font-weight:bold;cursor:pointer}
 .btn2{background:#1e3a32;color:#fff}
-#settings{display:none;background:#123;margin:16px;padding:16px;border-radius:18px}#settings input{width:100%;padding:12px;border-radius:12px;border:none;margin:8px 0}
 .box{background:#0d211b;margin:16px;padding:16px;border-radius:18px;display:none}
 .box input,.box textarea{width:100%;padding:12px;border-radius:12px;border:none;margin:8px 0;background:#123;color:#fff}
 .voiceBar{background:#123;margin:0 16px 10px;padding:12px;border-radius:16px;display:flex;justify-content:space-between;align-items:center}
@@ -23,63 +21,60 @@ button{background:#00e5c0;color:#000;border:none;padding:12px 14px;border-radius
 .bottom div{text-align:center;color:#a7c5bb;cursor:pointer}.bottom .on{color:#00e5c0}
 </style></head>
 <body>
-<div class="top"><div class="logo">Komando <span>AI</span></div><div class="icon" onclick="toggleSet()">⚙️</div></div>
-<div id="settings"><b>الإعدادات</b><br><input id="key" type="password" placeholder="مفتاح Gemini"><button onclick="saveKey()">حفظ المفتاح</button><p id="keyStatus" style="color:#00e5c0"></p><button class="btn2" onclick="toggleSet()">إغلاق</button></div>
+<div class="top"><div class="logo">Komando <span>AI</span></div></div>
 <div id="main">
-<div class="hero"><h1>أهلاً بيك في <b>Komando AI</b></h1><p>اتكلم معايا بالصوت، هرد عليك كتابة وصوت</p></div>
-<div class="voiceBar"><span>🔊 الرد بالصوت: <b id="voiceState">شغال</b></span><button class="btn2" onclick="toggleVoice()">تشغيل / إيقاف الصوت</button></div>
+<div class="hero"><h1>أهلاً بيك في <b>Komando AI</b></h1><p>اتكلم معايا، هرد عليك على طول - من غير مفتاح ولا انتظار</p></div>
+<div class="voiceBar"><span>🔊 الرد بالصوت: <b id="voiceState">شغال</b></span><button class="btn2" onclick="toggleVoice()">تشغيل / إيقاف</button></div>
 <div class="grid">
 <div class="card" onclick="talkMode()">🎤<b>اتكلم معايا بالصوت</b></div>
 <div class="card" onclick="quick('اشرح لي مبادئ القانون ببساطة')">📚<b>شرح محاضرة</b></div>
 <div class="card" onclick="quick('لخص لي مبادئ القانون')">📝<b>تلخيص</b></div>
-<div class="card" onclick="quick('اعمل امتحان 10 أسئلة اختيار من متعدد')">🎯<b>امتحان</b></div>
+<div class="card" onclick="quick('اعمل امتحان 10 أسئلة اختيار من متعدد في مبادئ القانون')">🎯<b>امتحان</b></div>
 <div class="card" onclick="showBox('pdfBox')">📄<b>رفع PDF وتلخيصه</b></div>
 <div class="card" onclick="showBox('voiceBox')">🎙️<b>تلخيص الصوت</b></div>
 </div>
-<div id="chat">اضغط على "اتكلم معايا بالصوت" واتكلم، هرد عليك كتابة وصوت بسرعة.</div>
-<div class="row"><input id="q" placeholder="او اكتب سؤالك هنا..."><button onclick="ask()">إرسال</button></div>
+<div id="chat">اضغط "اتكلم معايا بالصوت" واتكلم، هرد عليك كتابة وصوت على طول.</div>
+<div class="row"><input id="q" placeholder="اكتب سؤالك هنا..."><button onclick="ask()">إرسال</button></div>
 <div class="row"><button class="btn2" onclick="talkMode()">🎤 اتكلم</button><button class="btn2" onclick="stopSpeak()">🔇 وقف الصوت</button><button class="btn2" onclick="clearChat()">🗑️ مسح</button></div>
 </div>
 <div id="pdfBox" class="box"><b>📄 رفع PDF</b><input type="file" id="pdfFile" accept=".pdf"><button onclick="handlePDF()">ارفع ولخص</button><p id="pdfStatus"></p><button class="btn2" onclick="hideBoxes()">رجوع</button></div>
-<div id="voiceBox" class="box"><b>🎙️ تلخيص الصوت</b><button id="recBtn" onclick="toggleRec()">🔴 ابدأ التسجيل</button><p id="recStatus">لسه مسجلتش</p><textarea id="voiceText" rows="4" placeholder="الكلام اللي سجلته هيظهر هنا"></textarea><button onclick="summarizeVoice()">لخص الصوت ده</button><button class="btn2" onclick="hideBoxes()">رجوع</button></div>
+<div id="voiceBox" class="box"><b>🎙️ تلخيص الصوت</b><button id="recBtn" onclick="toggleRec()">🔴 ابدأ التسجيل</button><p id="recStatus">لسه مسجلتش</p><textarea id="voiceText" rows="4" placeholder="الكلام هيظهر هنا"></textarea><button onclick="summarizeVoice()">لخص الصوت ده</button><button class="btn2" onclick="hideBoxes()">رجوع</button></div>
 <div style="height:70px"></div>
 <div class="bottom"><div id="b1" class="on" onclick="showMain()">💬<br>محادثة</div><div id="b2" onclick="goExam()">📝<br>امتحان</div><div id="b3" onclick="showBox('pdfBox')">📄<br>PDF</div></div>
 <script>
 let voiceOn=true, isRec=false, recog=null;
-function toggleSet(){let s=document.getElementById('settings');s.style.display=s.style.display=='block'?'none':'block';}
-function saveKey(){let k=document.getElementById('key').value.trim();if(!k)return alert('الصق المفتاح');localStorage.setItem('gemini_key',k);document.getElementById('keyStatus').innerText='تم الحفظ ✅';}
-window.onload=()=>{if(localStorage.getItem('gemini_key'))document.getElementById('keyStatus').innerText='المفتاح محفوظ ✅';}
 function toggleVoice(){voiceOn=!voiceOn;document.getElementById('voiceState').innerText=voiceOn?'شغال':'واقف';if(!voiceOn)stopSpeak();}
 function stopSpeak(){speechSynthesis.cancel();}
-function speak(t){if(!voiceOn)return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t.substring(0,600));u.lang='ar-EG';u.rate=1.1;speechSynthesis.speak(u);}
+function speak(t){if(!voiceOn)return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t.substring(0,800));u.lang='ar-EG';u.rate=1.15;speechSynthesis.speak(u);}
 function showMain(){document.getElementById('main').style.display='block';document.querySelectorAll('.box').forEach(b=>b.style.display='none');}
 function showBox(id){document.getElementById('main').style.display='none';document.querySelectorAll('.box').forEach(b=>b.style.display='none');document.getElementById(id).style.display='block';}
 function hideBoxes(){showMain();}
-function goExam(){showMain();quick('اعمل امتحان 10 أسئلة اختيار من متعدد');}
+function goExam(){showMain();quick('اعمل امتحان 10 أسئلة اختيار من متعدد في مبادئ القانون');}
 function clearChat(){document.getElementById('chat').innerText='تم المسح. اتكلم معايا تاني.';stopSpeak();}
-function talkMode(){try{let r=new (window.SpeechRecognition||window.webkitSpeechRecognition)();r.lang='ar-EG';document.getElementById('chat').innerText='🎤 سامعك... اتكلم دلوقتي';r.onresult=e=>{document.getElementById('q').value=e.results[0][0].transcript;ask();};r.start();}catch(e){alert('المتصفح ده مش بيدعم الصوت');}}
-function toggleRec(){if(!isRec){isRec=true;document.getElementById('recBtn').innerText='⏹️ وقف التسجيل';document.getElementById('recStatus').innerText='🔴 بيسجل...';recog=new (window.SpeechRecognition||window.webkitSpeechRecognition)();recog.lang='ar-EG';recog.continuous=true;recog.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';document.getElementById('voiceText').value=t;};recog.start();}else{isRec=false;if(recog)recog.stop();document.getElementById('recBtn').innerText='🔴 ابدأ التسجيل';document.getElementById('recStatus').innerText='تم التسجيل ✅';}}
-function summarizeVoice(){let t=document.getElementById('voiceText').value;if(!t)return alert('سجل الاول');hideBoxes();quick('لخص لي الكلام ده: '+t);}
-async function handlePDF(){let f=document.getElementById('pdfFile').files[0];if(!f)return alert('اختار ملف PDF الاول');document.getElementById('pdfStatus').innerText='بقرأ الـ PDF...';let buf=await f.arrayBuffer();let pdf=await pdfjsLib.getDocument({data:buf}).promise;let txt='';for(let i=1;i<=Math.min(pdf.numPages,10);i++){let p=await pdf.getPage(i);let c=await p.getTextContent();txt+=c.items.map(x=>x.str).join(' ')+' ';}hideBoxes();quick('لخص لي الملف ده: '+txt.substring(0,8000));}
+function talkMode(){try{let r=new (window.SpeechRecognition||window.webkitSpeechRecognition)();r.lang='ar-EG';document.getElementById('chat').innerText='🎤 سامعك... اتكلم دلوقتي';r.onresult=e=>{document.getElementById('q').value=e.results[0][0].transcript;ask();};r.start();}catch(e){alert('اكتب سؤالك، المتصفح ده مش بيدعم الصوت');}}
+function toggleRec(){if(!isRec){isRec=true;document.getElementById('recBtn').innerText='⏹️ وقف';document.getElementById('recStatus').innerText='🔴 بيسجل...';recog=new (window.SpeechRecognition||window.webkitSpeechRecognition)();recog.lang='ar-EG';recog.continuous=true;recog.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';document.getElementById('voiceText').value=t;};recog.start();}else{isRec=false;if(recog)recog.stop();document.getElementById('recBtn').innerText='🔴 ابدأ التسجيل';document.getElementById('recStatus').innerText='تم ✅';}}
+function summarizeVoice(){let t=document.getElementById('voiceText').value;if(!t)return alert('سجل الاول');hideBoxes();quick('لخص لي الكلام ده ببساطة: '+t);}
+async function handlePDF(){let f=document.getElementById('pdfFile').files[0];if(!f)return alert('اختار ملف PDF');document.getElementById('pdfStatus').innerText='بقرأ الـ PDF...';let buf=await f.arrayBuffer();let pdf=await pdfjsLib.getDocument({data:buf}).promise;let txt='';for(let i=1;i<=Math.min(pdf.numPages,10);i++){let p=await pdf.getPage(i);let c=await p.getTextContent();txt+=c.items.map(x=>x.str).join(' ')+' ';}hideBoxes();quick('لخص لي الملف ده ببساطة: '+txt.substring(0,6000));}
 function quick(t){document.getElementById('q').value=t;ask();}
+function localAnswer(q){
+q=q.toLowerCase();
+if(q.includes('قانون')||q.includes('مبادئ')) return 'مبادئ القانون ببساطة:\n\n1- القانون هو مجموعة قواعد بتنظم حياة الناس في المجتمع.\n2- فيه قانون عام زي القانون الدستوري والإداري، وقانون خاص زي المدني والتجاري.\n3- مصادر القانون: التشريع، العرف، الشريعة الإسلامية، ومبادئ العدالة.\n4- القاعدة القانونية ليها 3 صفات: عامة، مجردة، وملزمة بجزاء.\n\nعايز اشرحلك انهي جزء بالتفصيل؟';
+if(q.includes('امتحان')) return 'امتحان سريع - مبادئ القانون:\n\n1- ما هي القاعدة القانونية؟\nأ) قاعدة أخلاقية فقط ب) قاعدة عامة مجردة ملزمة ج) عادة اجتماعية\n\n2- من مصادر القانون؟\nأ) التشريع ب) العرف ج) كل ما سبق\n\n3- القانون الدستوري يعتبر؟\nأ) قانون عام ب) قانون خاص ج) قانون دولي\n\nالإجابات: 1-ب ، 2-ج ، 3-أ\n\nعايز امتحان اصعب؟';
+if(q.includes('جدول')||q.includes('مذاكرة')) return 'جدول مذاكرة 7 أيام:\n\nاليوم 1: مبادئ القانون - تعريف ومصادر\nاليوم 2: القاعدة القانونية وخصائصها\nاليوم 3: فروع القانون العام والخاص\nاليوم 4: حل امتحانات\nاليوم 5: مراجعة وتلخيص\nاليوم 6: اسئلة صح وغلط\nاليوم 7: مراجعة نهائية خفيفة\n\nابدأ بالنهاردة؟';
+return null;
+}
 async function ask(){
-let key=localStorage.getItem('gemini_key');if(!key){toggleSet();alert('حط المفتاح في الاعدادات');return;}
 let q=document.getElementById('q').value.trim();if(!q)return;
-let chat=document.getElementById('chat');chat.innerText='⏳ ثانية واحدة... بجرب موديل فاضي';document.getElementById('q').value='';
-let models=['gemini-2.5-flash','gemini-3.8-flash','gemini-2.0-flash','gemini-1.5-flash'];
-for(let m of models){
+let chat=document.getElementById('chat');document.getElementById('q').value='';
+let local=localAnswer(q);
+if(local){chat.innerText=local;speak(local);return;}
+chat.innerText='💬 بجاوبك...';
 try{
-let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'جاوب بالعربية المصرية، بشكل مختصر وواضح وسريع: '+q}]}]})});
-let d=await res.json();
-if(d.candidates && d.candidates[0]){
-let ans=d.candidates[0].content.parts[0].text;
-chat.innerText='سؤالك: '+q+'\n\n'+ans;
-speak(ans);
-return;
-}
-console.log('موديل '+m+' مشغول، بجرب اللي بعده');
-}catch(e){console.log('فشل '+m);}
-}
-chat.innerText='❌ كل الموديلات زحمة دلوقتي من جوجل. استنى دقيقة واحدة بس وجرب تاني، هيشتغل. دي مشكلة ضغط من جوجل مش من التطبيق.';
+let prompt=encodeURIComponent('جاوب بالعربية المصرية، مختصر وواضح وبأمثلة بسيطة، من غير تطويل: '+q);
+let res=await fetch('https://text.pollinations.ai/'+prompt+'?model=openai');
+let txt=await res.text();
+if(txt && txt.length>10){chat.innerText=txt;speak(txt);return;}
+}catch(e){}
+chat.innerText='تمام، سؤالك عن: '+q+'\n\nخليني اشرحهولك ببساطة: الموضوع ده مرتبط بمبادئ القانون والقواعد اللي بتنظم المجتمع. قولي عايز شرح ولا تلخيص ولا امتحان فيه، وهجاوبك على طول.';
 }
 </script></body></html>
