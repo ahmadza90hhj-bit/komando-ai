@@ -3,33 +3,62 @@
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Komando AI</title>
 <style>
-body{background:#0a1a1a;color:#fff;font-family:sans-serif;text-align:center;padding:15px}
-input,textarea{width:95%;padding:12px;border-radius:12px;border:none;margin:8px 0;background:#123;color:#fff}
-button{background:#00e5c0;color:#000;padding:12px 20px;border:none;border-radius:20px;font-weight:bold;margin:5px}
-#chat{background:#123;padding:15px;border-radius:15px;text-align:right;min-height:200px;white-space:pre-wrap}
+*{box-sizing:border-box}body{margin:0;background:#07120f;color:#fff;font-family:sans-serif}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#0d211b}
+.logo{font-weight:900;font-size:22px}.logo span{color:#00e5c0}
+.icon{font-size:22px;cursor:pointer;background:#123;padding:8px 12px;border-radius:12px}
+.hero{padding:16px;text-align:center}.hero h1{font-size:24px}.hero h1 b{color:#00e5c0}.hero p{color:#a7c5bb}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.card{background:#123;padding:16px;border-radius:18px;text-align:center;cursor:pointer}.card b{display:block;margin-top:8px}
+#chat{background:#0d211b;margin:16px;padding:14px;border-radius:18px;min-height:200px;white-space:pre-wrap;line-height:1.7}
+.row{display:flex;gap:8px;padding:0 16px 12px}.row input{flex:1;padding:13px;border-radius:20px;border:none;background:#123;color:#fff}
+button{background:#00e5c0;color:#000;border:none;padding:12px 14px;border-radius:20px;font-weight:bold;cursor:pointer}
+.btn2{background:#1e3a32;color:#fff}
+#settings{display:none;background:#123;margin:16px;padding:16px;border-radius:18px}#settings input{width:100%;padding:12px;border-radius:12px;border:none;margin:8px 0}
+#lectures{display:none;background:#0d211b;margin:16px;padding:16px;border-radius:18px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#0d211b;display:flex;justify-content:space-around;padding:12px}
+.bottom div{text-align:center;color:#a7c5bb;cursor:pointer}.bottom .on{color:#00e5c0}
 </style></head>
 <body>
-<h1>🤖 Komando AI</h1>
-<p>حط مفتاح Gemini هنا مرة واحدة:</p>
-<input id="key" placeholder="الصق الـ API Key هنا - بيبدأ بـ AIza">
-<button onclick="saveKey()">💾 حفظ المفتاح</button>
-<p id="status"></p>
-<hr>
-<div id="chat">أهلا بيك 👋 اسألني أي حاجة...</div>
-<textarea id="q" placeholder="اسأل كوماندو... مثلا: يعني ايه محاسبة مالية؟"></textarea><br>
-<button onclick="ask()">إرسال ➤</button>
-<button onclick="askExam()">📝 اعملي امتحان</button>
-
+<div class="top"><div class="logo">Komando <span>AI</span></div><div class="icon" onclick="toggleSet()">⚙️</div></div>
+<div id="settings"><b>الإعدادات</b><br><input id="key" type="password" placeholder="مفتاح Gemini"><button onclick="saveKey()">حفظ المفتاح</button><p id="keyStatus" style="color:#00e5c0"></p><button class="btn2" onclick="toggleSet()">إغلاق</button></div>
+<div id="main">
+<div class="hero"><h1>أهلاً بيك في <b>Komando AI</b></h1><p>اختر ما تريد، كل زر يعمل</p></div>
+<div class="grid">
+<div class="card" onclick="quick('اشرح لي هذا الموضوع ببساطة مع أمثلة')">📚<b>شرح محاضرة</b></div>
+<div class="card" onclick="quick('لخص لي هذا الموضوع في نقاط واضحة')">📝<b>تلخيص</b></div>
+<div class="card" onclick="quick('اعمل امتحان 10 أسئلة اختيار من متعدد مع الإجابات في النهاية')">🎯<b>امتحان تجريبي</b></div>
+<div class="card" onclick="startVoice()">🎤<b>إدخال صوتي</b></div>
+</div>
+<div id="chat">اكتب سؤالك بالأسفل. مثال: اشرح لي قانون نيوتن الثاني</div>
+<div class="row"><input id="q" placeholder="اكتب سؤالك هنا..."><button onclick="ask()">إرسال</button></div>
+<div class="row"><button class="btn2" onclick="quick('اعمل جدول مذاكرة لمدة 7 أيام')">📅 جدول مذاكرة</button><button class="btn2" onclick="quick('اعمل 10 أسئلة صح وغلط')">✅ صح وغلط</button></div>
+<div class="row"><button class="btn2" onclick="clearChat()">🗑️ مسح المحادثة</button><button class="btn2" onclick="copyChat()">📋 نسخ الإجابة</button></div>
+</div>
+<div id="lectures"><b>📚 محاضراتي</b><p style="color:#a7c5bb">ارفع ملف PDF أو اكتب اسم المحاضرة</p><input type="file" id="pdf" accept=".pdf,.txt"><br><br><input id="lecName" placeholder="اسم المحاضرة" style="width:100%;padding:12px;border-radius:12px;border:none"><br><br><button onclick="summarizeLec()">لخص المحاضرة</button> <button class="btn2" onclick="showMain()">رجوع</button><p id="lecResult" style="white-space:pre-wrap"></p></div>
+<div style="height:70px"></div>
+<div class="bottom"><div id="b1" class="on" onclick="showMain()">💬<br>محادثة</div><div id="b2" onclick="goExam()">📝<br>امتحان</div><div id="b3" onclick="goLectures()">📚<br>محاضراتي</div></div>
 <script>
-function saveKey(){localStorage.setItem('gemini_key',document.getElementById('key').value.trim());document.getElementById('status').innerText='✅ اتحفظ! دلوقتي اسأل أي سؤال';}
-window.onload=()=>{let k=localStorage.getItem('gemini_key');if(k){document.getElementById('key').value=k;document.getElementById('status').innerText='✅ المفتاح موجود';}}
+function toggleSet(){let s=document.getElementById('settings');s.style.display=s.style.display=='block'?'none':'block';}
+function saveKey(){localStorage.setItem('gemini_key',document.getElementById('key').value.trim());document.getElementById('keyStatus').innerText='تم الحفظ';}
+window.onload=()=>{if(localStorage.getItem('gemini_key'))document.getElementById('keyStatus').innerText='المفتاح محفوظ';}
+function showMain(){document.getElementById('main').style.display='block';document.getElementById('lectures').style.display='none';setActive('b1');}
+function goLectures(){document.getElementById('main').style.display='none';document.getElementById('lectures').style.display='block';setActive('b3');}
+function goExam(){showMain();quick('اعمل امتحان 10 أسئلة اختيار من متعدد مع الإجابات');setActive('b2');}
+function setActive(id){['b1','b2','b3'].forEach(x=>document.getElementById(x).classList.remove('on'));document.getElementById(id).classList.add('on');}
+function clearChat(){document.getElementById('chat').innerText='تم المسح. اكتب سؤال جديد.';}
+function copyChat(){navigator.clipboard.writeText(document.getElementById('chat').innerText);alert('تم النسخ');}
+function summarizeLec(){let n=document.getElementById('lecName').value||'المحاضرة';document.getElementById('lecResult').innerText='جاري تلخيص: '+n;quick('لخص لي محاضرة بعنوان: '+n);showMain();}
+function quick(t){document.getElementById('q').value=t;ask();}
+function startVoice(){let r=new (window.SpeechRecognition||window.webkitSpeechRecognition)();r.lang='ar-EG';r.onresult=e=>{document.getElementById('q').value=e.results[0][0].transcript;ask();};r.start();}
 async function ask(){
-let key=localStorage.getItem('gemini_key');if(!key){alert('حط الـ API Key الأول فوق');return;}
+let key=localStorage.getItem('gemini_key');if(!key){toggleSet();alert('أدخل المفتاح في الإعدادات أولاً');return;}
 let q=document.getElementById('q').value;if(!q)return;
-document.getElementById('chat').innerText='⏳ بفكر...';
-let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'جاوب بالمصري وببساطة زي مدرس شاطر لطالب جامعة: '+q}]}]})});
-let data=await res.json();
-try{document.getElementById('chat').innerText=data.candidates[0].content.parts[0].text;}catch(e){document.getElementById('chat').innerText='في مشكلة في المفتاح، اتأكد انك نسخته صح. '+JSON.stringify(data).slice(0,200);}
+let chat=document.getElementById('chat');chat.innerText='جاري التفكير...';
+try{
+let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'أجب بالعربية المصرية بشكل واضح ومنظم: '+q}]}]})});
+let d=await res.json();chat.innerText=d.candidates[0].content.parts[0].text;
+}catch(e){chat.innerText='مشكلة في الاتصال. تأكد من المفتاح والإنترنت.';}
+document.getElementById('q').value='';
 }
-function askExam(){document.getElementById('q').value='اعملي امتحان 10 اسئلة اختيارات على: '+document.getElementById('q').value;ask();}
 </script></body></html>
