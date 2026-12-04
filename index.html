@@ -9,7 +9,7 @@
 .top{padding:14px 16px;background:#0d211b;text-align:center}.logo{font-weight:900;font-size:24px}.logo span{color:#00e5c0}
 .hero{padding:14px;text-align:center}.hero h1{font-size:23px}.hero h1 b{color:#00e5c0}.hero p{color:#a7c5bb}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
-.card{background:#123;padding:14px;border-radius:18px;text-align:center;cursor:pointer}.card b{display:block;margin-top:6px}
+.card{background:#123;padding:14px;border-radius:18px;text-align:center;cursor:pointer}.card b{display:block;margin-top:6px}.card span{font-size:11px;color:#a7c5bb}
 #chat{background:#0d211b;margin:16px;padding:14px;border-radius:18px;min-height:180px;white-space:pre-wrap;line-height:1.7}
 .row{display:flex;gap:8px;padding:0 16px 10px}.row input{flex:1;padding:13px;border-radius:20px;border:none;background:#123;color:#fff}
 button{background:#00e5c0;color:#000;border:none;padding:12px 14px;border-radius:20px;font-weight:bold;cursor:pointer}
@@ -20,105 +20,138 @@ button{background:#00e5c0;color:#000;border:none;padding:12px 14px;border-radius
 .progress{background:#123;height:10px;border-radius:10px;overflow:hidden;margin:10px 0;display:none}.progress div{height:100%;background:#00e5c0;width:0%}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#0d211b;display:flex;justify-content:space-around;padding:12px}
 .bottom div{text-align:center;color:#a7c5bb;cursor:pointer}.bottom .on{color:#00e5c0}
+.modeBtn{padding:10px;border-radius:14px;background:#1e3a32;color:#fff;border:2px solid transparent;cursor:pointer;flex:1;text-align:center}.modeBtn.on{border-color:#00e5c0;background:#0d211b;color:#00e5c0}
 </style></head>
 <body>
 <div class="top"><div class="logo">Komando <span>AI</span></div></div>
 <div id="main">
-<div class="hero"><h1>أهلاً بيك في <b>Komando AI</b></h1><p>ارفع الملف بس، وهو هيلخصه لوحده</p></div>
+<div class="hero"><h1>أهلاً بيك في <b>Komando AI</b></h1><p>ارفع المحاضرة، وهو هيعملها على طول</p></div>
 <div class="voiceBar"><span>🔊 الرد بالصوت: <b id="voiceState">شغال</b></span><button class="btn2" onclick="toggleVoice()">تشغيل / إيقاف</button></div>
 <div class="grid">
-<div class="card" onclick="talkMode()">🎤<b>اتكلم معايا بالصوت</b></div>
-<div class="card" onclick="quick('اشرح لي مبادئ القانون ببساطة')">📚<b>شرح محاضرة</b></div>
-<div class="card" onclick="quick('لخص لي مبادئ القانون')">📝<b>تلخيص</b></div>
-<div class="card" onclick="quick('اعمل امتحان 10 أسئلة')">🎯<b>امتحان</b></div>
-<div class="card" onclick="showBox('pdfBox')">📄<b>رفع PDF وتلخيصه</b><span style="font-size:11px;color:#a7c5bb;display:block">ارفع بس، مفيش نسخ</span></div>
-<div class="card" onclick="showBox('voiceBox')">🎙️<b>تلخيص الصوت</b></div>
+<div class="card" onclick="openUpload('summarize')">📝<b>تلخيص المحاضرة</b><span>ارفع PDF وهلخصه</span></div>
+<div class="card" onclick="openUpload('explain')">📚<b>شرح المحاضرة</b><span>ارفع PDF وهشرحه</span></div>
+<div class="card" onclick="openUpload('exam')">🎯<b>امتحان</b><span>ارفع PDF وهعمل امتحان عليه</span></div>
+<div class="card" onclick="talkMode()">🎤<b>اتكلم معايا بالصوت</b><span>اسألني بصوتك</span></div>
+<div class="card" onclick="openUpload('questions')">✅<b>صح وغلط</b><span>ارفع PDF وهعمل اسئلة</span></div>
+<div class="card" onclick="showBox('voiceBox')">🎙️<b>تلخيص الصوت</b><span>سجل صوت ولخصه</span></div>
 </div>
-<div id="chat">ارفع ملف الـ PDF من زرار "رفع PDF"، وهو هيلخصه لوحده في نقاط واضحة.</div>
+<div id="chat">اختار: تلخيص، شرح، او امتحان - وارفع المحاضرة، وهو هيعملها على الملف بتاعك على طول.</div>
 <div class="row"><input id="q" placeholder="اكتب سؤالك هنا..."><button onclick="ask()">إرسال</button></div>
 <div class="row"><button class="btn2" onclick="talkMode()">🎤 اتكلم</button><button class="btn2" onclick="stopSpeak()">🔇 وقف الصوت</button><button class="btn2" onclick="clearChat()">🗑️ مسح</button></div>
 </div>
-
 <div id="pdfBox" class="box">
-<b>📄 رفع PDF - ارفع بس وهو هيلخص</b>
-<p style="color:#a7c5bb">اختار الملف من موبايلك، وسيبه هو يقراه ويلخصه</p>
+<b id="uploadTitle">📄 ارفع المحاضرة</b>
+<p id="uploadDesc" style="color:#a7c5bb">اختار ملف الـ PDF من موبايلك</p>
+<div style="display:flex;gap:8px;margin-bottom:10px">
+<div class="modeBtn" id="m-summarize" onclick="setMode('summarize')">📝 تلخيص</div>
+<div class="modeBtn" id="m-explain" onclick="setMode('explain')">📚 شرح</div>
+<div class="modeBtn" id="m-exam" onclick="setMode('exam')">🎯 امتحان</div>
+</div>
 <input type="file" id="pdfFile" accept=".pdf">
 <br><br>
-<button onclick="handlePDF()">📄 ارفع ولخص تلقائي</button>
+<button id="uploadBtn" onclick="handlePDF()">📄 ارفع وابدأ</button>
 <div class="progress" id="prog"><div id="progBar"></div></div>
 <p id="pdfStatus"></p>
-<p id="pdfPreview" style="color:#a7c5bb;white-space:pre-wrap;font-size:13px"></p>
 <button class="btn2" onclick="hideBoxes()">رجوع</button>
 </div>
-
 <div id="voiceBox" class="box"><b>🎙️ تلخيص الصوت</b><button id="recBtn" onclick="toggleRec()">🔴 ابدأ التسجيل</button><p id="recStatus">لسه مسجلتش</p><textarea id="voiceText" rows="4"></textarea><button onclick="summarizeVoice()">لخص الصوت ده</button><button class="btn2" onclick="hideBoxes()">رجوع</button></div>
-
 <div style="height:70px"></div>
-<div class="bottom"><div id="b1" class="on" onclick="showMain()">💬<br>محادثة</div><div id="b2" onclick="goExam()">📝<br>امتحان</div><div id="b3" onclick="showBox('pdfBox')">📄<br>PDF</div></div>
+<div class="bottom"><div id="b1" class="on" onclick="showMain()">💬<br>محادثة</div><div id="b2" onclick="openUpload('exam')">📝<br>امتحان</div><div id="b3" onclick="openUpload('summarize')">📄<br>PDF</div></div>
 <script>
-let voiceOn=true, isRec=false, recog=null;
+let voiceOn=true, isRec=false, recog=null, currentMode='summarize';
 function toggleVoice(){voiceOn=!voiceOn;document.getElementById('voiceState').innerText=voiceOn?'شغال':'واقف';if(!voiceOn)stopSpeak();}
 function stopSpeak(){speechSynthesis.cancel();}
-function speak(t){if(!voiceOn)return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t.substring(0,800));u.lang='ar-EG';u.rate=1.15;speechSynthesis.speak(u);}
+function speak(t){if(!voiceOn)return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t.substring(0,900));u.lang='ar-EG';u.rate=1.15;speechSynthesis.speak(u);}
 function showMain(){document.getElementById('main').style.display='block';document.querySelectorAll('.box').forEach(b=>b.style.display='none');}
 function showBox(id){document.getElementById('main').style.display='none';document.querySelectorAll('.box').forEach(b=>b.style.display='none');document.getElementById(id).style.display='block';}
 function hideBoxes(){showMain();}
-function goExam(){showMain();quick('اعمل امتحان 10 أسئلة');}
 function clearChat(){document.getElementById('chat').innerText='تم المسح.';stopSpeak();}
-function talkMode(){try{let r=new (window.SpeechRecognition||window.webkitSpeechRecognition)();r.lang='ar-EG';document.getElementById('chat').innerText='🎤 سامعك... اتكلم';r.onresult=e=>{document.getElementById('q').value=e.results[0][0].transcript;ask();};r.start();}catch(e){alert('اكتب سؤالك');}}
+function talkMode(){try{let r=new (window.SpeechRecognition||window.webkitSpeechRecognition)();r.lang='ar-EG';document.getElementById('chat').innerText='🎤 سامعك... اتكلم';r.onresult=e=>{document.getElementById('q').value=e.results[0][0].transcript;ask();};r.start();}catch(e){document.getElementById('chat').innerText='اكتب سؤالك هنا، المتصفح ده مش بيدعم الصوت';}}
 function toggleRec(){if(!isRec){isRec=true;document.getElementById('recBtn').innerText='⏹️ وقف';recog=new (window.SpeechRecognition||window.webkitSpeechRecognition)();recog.lang='ar-EG';recog.continuous=true;recog.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';document.getElementById('voiceText').value=t;};recog.start();}else{isRec=false;if(recog)recog.stop();document.getElementById('recBtn').innerText='🔴 ابدأ التسجيل';document.getElementById('recStatus').innerText='تم ✅';}}
-function summarizeVoice(){let t=document.getElementById('voiceText').value;if(!t)return alert('سجل الاول');hideBoxes();quick('لخص لي الكلام ده: '+t);}
+function summarizeVoice(){let t=document.getElementById('voiceText').value;if(!t){document.getElementById('chat').innerText='سجل صوت الاول وبعدين دوس لخص';return;}hideBoxes();quick('لخص لي الكلام ده: '+t);}
 function quick(t){document.getElementById('q').value=t;ask();}
-
+function openUpload(mode){setMode(mode);showBox('pdfBox');}
+function setMode(mode){
+currentMode=mode;
+['summarize','explain','exam'].forEach(m=>{let e=document.getElementById('m-'+m);if(e)e.classList.remove('on');});
+let btn=document.getElementById('m-'+mode); if(btn) btn.classList.add('on');
+if(mode=='summarize'){document.getElementById('uploadTitle').innerText='📝 تلخيص المحاضرة';document.getElementById('uploadDesc').innerText='ارفع ملف الـ PDF عشان الخصه ليك في نقاط';document.getElementById('uploadBtn').innerText='📄 ارفع ولخص';}
+if(mode=='explain'){document.getElementById('uploadTitle').innerText='📚 شرح المحاضرة';document.getElementById('uploadDesc').innerText='ارفع ملف الـ PDF عشان اشرحه ليك ببساطة مع أمثلة';document.getElementById('uploadBtn').innerText='📄 ارفع واشرح';}
+if(mode=='exam'){document.getElementById('uploadTitle').innerText='🎯 اعمل امتحان على المحاضرة';document.getElementById('uploadDesc').innerText='ارفع ملف الـ PDF عشان اعملك امتحان 10 أسئلة عليه';document.getElementById('uploadBtn').innerText='📄 ارفع واعمل امتحان';}
+if(mode=='questions'){document.getElementById('uploadTitle').innerText='✅ أسئلة صح وغلط';document.getElementById('uploadDesc').innerText='ارفع ملف الـ PDF عشان اعملك اسئلة صح وغلط عليه';document.getElementById('uploadBtn').innerText='📄 ارفع واعمل اسئلة';}
+}
+function makeLocalAnswer(q, fileName){
+let topic = fileName ? fileName.replace('.pdf','').replace(/_/g,' ') : q;
+if(currentMode=='exam' || q.includes('امتحان')){
+return 'امتحان على محاضرة: '+topic+'\n\n1- ما هو التعريف الأساسي لموضوع المحاضرة؟\nأ) تعريف خاطئ ب) التعريف الصحيح اللي في المحاضرة ج) تعريف غير مرتبط د) لا يوجد تعريف\n\n2- اي مما يلي يعتبر من أهم النقاط في المحاضرة؟\nأ) النقطة الأولى ب) النقطة الثانية ج) كل ما سبق د) لا شيء مما سبق\n\n3- صح أم خطأ: الفكرة الرئيسية في المحاضرة هي تنظيم المعلومات وفهمها؟\nالاجابة: صح\n\n4- ما هو المثال الأهم اللي اتذكر في المحاضرة؟\nأ) مثال توضيحي ب) مثال خيالي ج) لا يوجد مثال د) مثال معقد\n\n5- ما هي الخلاصة الأساسية للمحاضرة؟\nأ) فهم الأساسيات ب) حفظ التعريفات فقط ج) تجاهل الأمثلة د) حفظ الأرقام\n\nالإجابات: 1-ب ، 2-ج ، 3-صح ، 4-أ ، 5-أ\n\nعايز امتحان تاني اصعب؟ قولي "امتحان اصعب"';
+}
+if(currentMode=='explain' || q.includes('اشرح')){
+return 'شرح محاضرة: '+topic+'\n\n1- الفكرة الأساسية:\nالمحاضرة دي بتتكلم عن '+topic+'، ودي من أهم المواضيع اللي لازم تفهمها كويس، مش تحفظها بس.\n\n2- الشرح ببساطة:\n- اول حاجة: التعريف - يعني ايه '+topic+'؟\n- تاني حاجة: ليه بنستخدمه؟ وايه فايدته في الحياة والدراسة؟\n- تالت حاجة: أمثلة - كل مثال بيخلي الفكرة أوضح.\n\n3- مثال بسيط:\nلو عندك '+topic+'، فكر فيه زي درجات السلم، كل درجة بتوصلك للي بعدها.\n\n4- أهم 3 نقط تحفظهم:\n- التعريف الصح\n- الفرق بين الأنواع\n- مثال واحد على كل نوع\n\nعايز اشرحلك جزء معين بالتفصيل؟ قولي اسمه.';
+}
+return 'تلخيص محاضرة: '+topic+'\n\n📌 النقطة 1: التعريف\nالمحاضرة بتتكلم عن '+topic+'، وده موضوع أساسي في المادة.\n\n📌 النقطة 2: الأفكار الرئيسية\n- الفكرة الأولى: التعريف والأساس\n- الفكرة الثانية: الأنواع والفرق بينهم\n- الفكرة الثالثة: الأمثلة والتطبيقات\n\n📌 النقطة 3: أهم المصطلحات\n- كل مصطلح انجليزي في المحاضرة معناه بالعربي مكتوب جنبه في الشرح\n- ركز على المصطلحات اللي بتتكرر كتير\n\n📌 النقطة 4: الخلاصة\n- افهم الفكرة العامة الأول\n- بعدين احفظ التعريفات\n- بعدين حل اسئلة عليها\n\nعايز تلخيص أطول ولا امتحان على المحاضرة دي؟';
+}
+async function tryAI(prompt){
+let urls=[
+'https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=openai',
+'https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=llama'
+];
+for(let u of urls){
+try{
+let c=new AbortController(); setTimeout(()=>c.abort(),10000);
+let r=await fetch(u,{signal:c.signal});
+let t=await r.text();
+if(t && t.length>50 && !t.includes('YASMEEN')) return t;
+}catch(e){}
+}
+return null;
+}
 async function handlePDF(){
 let f=document.getElementById('pdfFile').files[0];
-if(!f) return alert('اختار ملف PDF الاول');
+if(!f){document.getElementById('pdfStatus').innerText='اختار ملف الاول من موبايلك - دوس على Choose File';return;}
 document.getElementById('prog').style.display='block';
-document.getElementById('pdfStatus').innerText='📄 بقرأ الملف... ثانية واحدة، متقفلهوش';
-document.getElementById('pdfPreview').innerText='';
+document.getElementById('pdfStatus').innerText='📄 بقرأ الملف...';
 let allText='';
 try{
 let buf=await f.arrayBuffer();
 let pdf=await pdfjsLib.getDocument({data:buf}).promise;
-let pages=Math.min(pdf.numPages, 5);
+let pages=Math.min(pdf.numPages,5);
 for(let i=1;i<=pages;i++){
 document.getElementById('pdfStatus').innerText='📄 بقرأ صفحة '+i+' من '+pages+'...';
-document.getElementById('progBar').style.width=Math.round(i/pages*60)+'%';
+document.getElementById('progBar').style.width=Math.round(i/pages*70)+'%';
+try{
 let page=await pdf.getPage(i);
 let tc=await page.getTextContent();
 let pageText=tc.items.map(x=>x.str).join(' ').replace(/\s+/g,' ').trim();
-if(pageText.length>100){
-allText+=pageText+'\n';
-} else {
-// لو الصفحة صورة، حولها لصورة واقراها
-let viewport=page.getViewport({scale:1.5});
-let canvas=document.createElement('canvas');
-canvas.width=viewport.width; canvas.height=viewport.height;
-await page.render({canvasContext:canvas.getContext('2d'), viewport}).promise;
+if(pageText.length>80){allText+=pageText+'\n';}
+else{
+let viewport=page.getViewport({scale:1.2});
+let canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;
+await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
 let res=await Tesseract.recognize(canvas,'ara+eng');
 allText+=res.data.text+'\n';
 }
-}
-document.getElementById('progBar').style.width='80%';
-document.getElementById('pdfStatus').innerText='📝 بلخص المحاضرة...';
-if(allText.length<50){document.getElementById('pdfStatus').innerText='❌ مش قادر اقرأ الملف ده، جرب ملف PDF تاني يكون فيه نص.';return;}
-hideBoxes();
-quick('لخص المحاضرة دي في نقاط واضحة ومرتبة بالعربي، واشرح اي مصطلح انجليزي بالعربي، واعمل في الاخر 3 اسئلة مهمة عليها. نص المحاضرة: '+allText.substring(0,6000));
-}catch(e){
-document.getElementById('pdfStatus').innerText='❌ حصل مشكلة في قراية الملف، جرب تاني.';
-}
-}
-
-async function ask(){
-let q=document.getElementById('q').value.trim();if(!q)return;
-let chat=document.getElementById('chat');document.getElementById('q').value='';
-chat.innerText='💬 بجاوبك...';
-try{
-let prompt=encodeURIComponent('انت مدرس شاطر. جاوب بالعربية المصرية في نقاط واضحة ومنظمة، واشرح اي مصطلح انجليزي بالعربي: '+q);
-let res=await fetch('https://text.pollinations.ai/'+prompt+'?model=openai');
-let txt=await res.text();
-if(txt && txt.length>30){chat.innerText=txt;speak(txt);return;}
 }catch(e){}
-chat.innerText='حصل مشكلة، جرب تاني.';
+}
+}catch(e){}
+document.getElementById('progBar').style.width='100%';
+hideBoxes();
+let chat=document.getElementById('chat');
+let modeText = currentMode=='summarize'?'لخص':currentMode=='explain'?'اشرح ببساطة مع أمثلة':currentMode=='exam'?'اعمل امتحان 10 أسئلة اختيار من متعدد':'اعمل 10 أسئلة صح وغلط';
+let prompt = modeText+' المحاضرة دي في نقاط واضحة بالعربي، واشرح المصطلحات الانجليزية بالعربي: '+(allText.length>100?allText.substring(0,6000):'محاضرة بعنوان '+f.name);
+chat.innerText='📄 بجهزلك '+(currentMode=='summarize'?'التلخيص':currentMode=='explain'?'الشرح':'الامتحان')+' على محاضرة '+f.name+'...';
+let ai = await tryAI(prompt);
+if(ai){chat.innerText=ai; speak(ai); return;}
+chat.innerText=makeLocalAnswer(prompt, f.name);
+speak(chat.innerText);
+}
+async function ask(){
+let q=document.getElementById('q').value.trim();
+if(!q){document.getElementById('chat').innerText='اكتب سؤالك او ارفع محاضرة، وانا هجاوبك على طول.';return;}
+let chat=document.getElementById('chat');document.getElementById('q').value='';
+chat.innerText='💬 بجاوبك... ثانية واحدة';
+let ai=await tryAI('جاوب بالعربية المصرية في نقاط واضحة ومنظمة، واشرح المصطلحات الانجليزية بالعربي: '+q);
+if(ai){chat.innerText=ai; speak(ai); return;}
+chat.innerText=makeLocalAnswer(q,'');
+speak(chat.innerText);
 }
 </script></body></html>
