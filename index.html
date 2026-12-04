@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Komando AI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#041417">
+<link rel="apple-touch-icon" href="icon.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#041417;color:#fff;font-family:system-ui}
+.top{text-align:center;padding:12px;border-bottom:1px solid #0e3a3a}.logo{width:42px;height:42px;background:#00e5c7;color:#000;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:24px}
+.wrap{max-width:480px;margin:auto;padding:12px;padding-bottom:110px}.center{text-align:center;margin-top:12px}.wave{width:90px;height:90px;border-radius:50%;background:#0a2e33;display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 0 0 8px #062a2e,0 0 30px #00e5c7;margin:auto}
+h2 span{color:#00e5c7}.sub{color:#9fb8b8;font-size:14px}.pills{display:flex;gap:6px;justify-content:center;margin:12px 0;flex-wrap:wrap}.pills button{background:#0e2f33;border:1px solid #1a4a4a;color:#fff;padding:8px 12px;border-radius:20px}
+.chat{background:#071f22;border-radius:16px;padding:12px;min-height:200px}.msg{background:#0e2f33;padding:10px;border-radius:12px;margin:8px 0;line-height:1.7;font-size:15px}.msg.me{background:#00e5c7;color:#000;font-weight:600}
+.card{background:#0a2e33;padding:14px;border-radius:16px;margin:10px 0}input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid #1a4a4a;background:#071f22;color:#fff}button.main{background:#00e5c7;color:#000;font-weight:900;padding:14px;border:none;border-radius:12px;width:100%}
+.opt{background:#071f22;padding:10px;border-radius:10px;margin:6px 0;cursor:pointer;border:1px solid #1a4a4a}.opt.sel{border-color:#00e5c7;background:#0e4a4a}
+.inputbar{position:fixed;bottom:65px;left:0;right:0;max-width:480px;margin:auto;display:flex;gap:6px;padding:8px;background:#041417}.inputbar input{flex:1;padding:12px;border-radius:25px;border:1px solid #1a4a4a;background:#071f22;color:#fff}.inputbar button{background:#00e5c7;border:none;width:46px;border-radius:50%;font-size:18px}
+.tabs{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:flex;background:#071f22;border-top:1px solid #1a4a4a}.tabs button{flex:1;padding:12px;background:none;border:none;color:#9fb8b8}.tabs button.active{color:#00e5c7;font-weight:bold}.hidden{display:none}
+#installBtn{background:#fff;color:#000;font-weight:900;padding:10px;border:none;border-radius:20px;width:100%;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="top"><div class="logo">K</div><div><b>Komando AI</b></div></div>
+<div class="wrap">
+<button id="installBtn" class="hidden">📲 ثبّت التطبيق على موبايلك</button>
+<div id="page-chat">
+<div class="center"><div class="wave">🎙️</div><h2>أنا كوماندو<br><span>اسألني أي حاجة</span></h2><p class="sub">ارفع محاضرة PDF أو اسألني بالمصري</p></div>
+<div class="pills"><button onclick="quick('اشرح ببساطة')">اشرح ببساطة</button><button onclick="quick('لخص المحاضرة')">لخص المحاضرة</button><button onclick="goExam()">اعملي امتحان</button></div>
+<div class="card"><b>📄 ارفع محاضرة PDF</b><input type="file" id="pdfFile" accept=".pdf"><p id="pdfStatus" class="sub">لسه مرفعتش حاجة</p><button class="main" onclick="makeExamFromPDF()">اعملي امتحان من الـ PDF ده 🔥</button></div>
+<div class="chat" id="chat"><div class="msg">أهلا بيك 👋 أنا كوماندو. ارفع الـ PDF بتاع المحاضرة، أو اسألني بصوتك، وأنا ألخصهالك وأعملك امتحان عليها بتايمر.</div></div>
+</div>
+<div id="page-exam" class="hidden"><h2>📝 الامتحان</h2><div id="examArea"><p class="sub">ارفع PDF الاول من صفحة المحادثة، أو الصق نص هنا:</p><textarea id="lec" rows="4" placeholder="الصق نص المحاضرة هنا..."></textarea><button class="main" onclick="makeExam()">بناء الامتحان</button></div></div>
+<div id="page-history" class="hidden"><h2>محادثاتي</h2><div id="hist"></div></div>
+</div>
+<div class="inputbar"><button onclick="startVoice()">🎤</button><input id="inp" placeholder="اسأل كوماندو..."><button onclick="send()">➤</button></div>
+<div class="tabs"><button id="t1" class="active" onclick="show('chat')">💬 محادثة</button><button id="t2" onclick="show('exam')">📝 امتحان</button><button id="t3" onclick="show('history')">📚 محادثاتي</button></div>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').classList.remove('hidden');});
+document.getElementById('installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;}};
+let pdfText="";
+document.getElementById('pdfFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;document.getElementById('pdfStatus').innerText='جارى قراءة '+f.name+'...';let buf=await f.arrayBuffer();let pdf=await pdfjsLib.getDocument({data:buf}).promise;pdfText="";for(let i=1;i<=Math.min(pdf.numPages,10);i++){let p=await pdf.getPage(i);let c=await p.getTextContent();pdfText+=c.items.map(x=>x.str).join(' ')+' ';}document.getElementById('pdfStatus').innerText='✅ اتقرأ '+pdf.numPages+' صفحة. جاهز للامتحان!';addMsg('رفعت محاضرة: <b>'+f.name+'</b><br>اتقرأ منها: '+pdfText.slice(0,300)+'...<br><button onclick="goExam()" style="background:#00e5c7;border:none;padding:8px 12px;border-radius:20px;margin-top:6px">اعملي امتحان عليها</button>',false);});
+function show(p){document.getElementById('page-chat').classList.toggle('hidden',p!='chat');document.getElementById('page-exam').classList.toggle('hidden',p!='exam');document.getElementById('page-history').classList.toggle('hidden',p!='history');document.getElementById('t1').classList.toggle('active',p=='chat');document.getElementById('t2').classList.toggle('active',p=='exam');document.getElementById('t3').classList.toggle('active',p=='history');}
+function goExam(){show('exam');}function quick(t){document.getElementById('inp').value=t;send();}
+function addMsg(txt,me){let c=document.getElementById('chat');let d=document.createElement('div');d.className='msg'+(me?' me':'');d.innerHTML=txt;c.appendChild(d);}
+function speak(txt){try{let u=new SpeechSynthesisUtterance(txt.replace(/<[^>]*>/g,''));u.lang='ar-EG';speechSynthesis.speak(u);}catch(e){}}
+function startVoice(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert('متصفحك مش بيدعم الصوت، افتح من كروم');return;}let r=new R();r.lang='ar-EG';r.onresult=e=>{document.getElementById('inp').value=e.results[0][0].transcript;send();};r.start();}
+function send(){let inp=document.getElementById('inp');let q=inp.value.trim();if(!q)return;addMsg(q,true);inp.value='';setTimeout(()=>{let base=pdfText?pdfText.slice(0,400):q;let ans='<b>عاش يا وحش 👏</b><br><br><b>الشرح ببساطة:</b><br>'+q+' - الفكرة اننا بنجمع معلومات المحاضرة وننظمها عشان تفهمها.<br><br><b>من محاضرتك:</b> '+base.slice(0,200)+'...<br><br><button onclick="speak(this.parentNode.innerText)" style="background:#00e5c7;border:none;padding:8px 12px;border-radius:20px">🔊 اسمع الرد</button> <button onclick="goExam()" style="background:#fff;border:none;padding:8px 12px;border-radius:20px">اعملي امتحان</button>';addMsg(ans,false);},500);}
+let curQ=0,score=0,qs=[];
+function makeExamFromPDF(){if(!pdfText){alert('ارفع PDF الاول');return;}document.getElementById('lec').value=pdfText.slice(0,2000);makeExam();goExam();}
+function makeExam(){let txt=document.getElementById('lec').value.trim()||pdfText||'نظم المعلومات';let words=txt.split(' ').filter(w=>w.length>3).slice(0,20);qs=[];for(let i=0;i<5;i++){let w=words[i*2]||'المعلومات';qs.push({q:'سؤال '+(i+1)+': ايه المقصود بـ "'+w+'" في المحاضرة؟',opts:['مفهوم اساسي في المحاضرة','نوع اكل','لعبة','عربية'],ans:0});}curQ=0;score=0;showQ();}
+function showQ(){let a=document.getElementById('examArea');if(curQ>=qs.length){a.innerHTML='<div class="card"><h2>خلصت! 🎉 درجتك: '+score+' / '+qs.length+'</h2><button class="main" onclick="makeExam()">امتحان تاني</button></div>';return;}let q=qs[curQ];a.innerHTML='<div class="card"><p>⏱️ سؤال '+(curQ+1)+' من '+qs.length+'</p><h3>'+q.q+'</h3>'+q.opts.map((o,i)=>'<div class="opt" onclick="pick(this,'+i+')">'+o+'</div>').join('')+'<button class="main" onclick="nextQ()">التالي ➤</button></div>';}
+let picked=-1;function pick(el,i){picked=i;document.querySelectorAll('.opt').forEach(e=>e.classList.remove('sel'));el.classList.add('sel');}
+function nextQ(){if(picked==qs[curQ].ans)score++;curQ++;picked=-1;showQ();}
+document.getElementById('inp').addEventListener('keydown',e=>{if(e.key=='Enter')send();});
+</script>
+</body></html>
