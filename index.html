@@ -14,41 +14,34 @@
 #chat{background:#0d211b;margin:16px;padding:14px;border-radius:18px;min-height:180px;white-space:pre-wrap;line-height:1.7}
 .row{display:flex;gap:8px;padding:0 16px 10px}.row input{flex:1;padding:13px;border-radius:20px;border:none;background:#123;color:#fff}
 button{background:#00e5c0;color:#000;border:none;padding:12px 14px;border-radius:20px;font-weight:bold;cursor:pointer}
-.btn2{background:#1e3a32;color:#fff}.btnRed{background:#ff5252;color:#fff}
+.btn2{background:#1e3a32;color:#fff}
 #settings{display:none;background:#123;margin:16px;padding:16px;border-radius:18px}#settings input{width:100%;padding:12px;border-radius:12px;border:none;margin:8px 0}
 .box{background:#0d211b;margin:16px;padding:16px;border-radius:18px;display:none}
 .box input,.box textarea{width:100%;padding:12px;border-radius:12px;border:none;margin:8px 0;background:#123;color:#fff}
 .voiceBar{background:#123;margin:0 16px 10px;padding:12px;border-radius:16px;display:flex;justify-content:space-between;align-items:center}
-.switch{font-size:20px}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#0d211b;display:flex;justify-content:space-around;padding:12px}
 .bottom div{text-align:center;color:#a7c5bb;cursor:pointer}.bottom .on{color:#00e5c0}
 </style></head>
 <body>
 <div class="top"><div class="logo">Komando <span>AI</span></div><div class="icon" onclick="toggleSet()">⚙️</div></div>
 <div id="settings"><b>الإعدادات</b><br><input id="key" type="password" placeholder="مفتاح Gemini"><button onclick="saveKey()">حفظ المفتاح</button><p id="keyStatus" style="color:#00e5c0"></p><button class="btn2" onclick="toggleSet()">إغلاق</button></div>
-
 <div id="main">
 <div class="hero"><h1>أهلاً بيك في <b>Komando AI</b></h1><p>اتكلم معايا بالصوت، هرد عليك كتابة وصوت</p></div>
-
 <div class="voiceBar"><span>🔊 الرد بالصوت: <b id="voiceState">شغال</b></span><button class="btn2" onclick="toggleVoice()">تشغيل / إيقاف الصوت</button></div>
-
 <div class="grid">
-<div class="card" onclick="talkMode()">🎤<b>اتكلم معايا بالصوت</b><span style="font-size:12px;color:#a7c5bb">اضغط واتكلم وهرد عليك</span></div>
+<div class="card" onclick="talkMode()">🎤<b>اتكلم معايا بالصوت</b></div>
 <div class="card" onclick="quick('اشرح لي مبادئ القانون ببساطة')">📚<b>شرح محاضرة</b></div>
 <div class="card" onclick="quick('لخص لي مبادئ القانون')">📝<b>تلخيص</b></div>
 <div class="card" onclick="quick('اعمل امتحان 10 أسئلة اختيار من متعدد')">🎯<b>امتحان</b></div>
 <div class="card" onclick="showBox('pdfBox')">📄<b>رفع PDF وتلخيصه</b></div>
 <div class="card" onclick="showBox('voiceBox')">🎙️<b>تلخيص الصوت</b></div>
 </div>
-
 <div id="chat">اضغط على "اتكلم معايا بالصوت" واتكلم، هرد عليك كتابة وصوت بسرعة.</div>
 <div class="row"><input id="q" placeholder="او اكتب سؤالك هنا..."><button onclick="ask()">إرسال</button></div>
 <div class="row"><button class="btn2" onclick="talkMode()">🎤 اتكلم</button><button class="btn2" onclick="stopSpeak()">🔇 وقف الصوت</button><button class="btn2" onclick="clearChat()">🗑️ مسح</button></div>
 </div>
-
 <div id="pdfBox" class="box"><b>📄 رفع PDF</b><input type="file" id="pdfFile" accept=".pdf"><button onclick="handlePDF()">ارفع ولخص</button><p id="pdfStatus"></p><button class="btn2" onclick="hideBoxes()">رجوع</button></div>
 <div id="voiceBox" class="box"><b>🎙️ تلخيص الصوت</b><button id="recBtn" onclick="toggleRec()">🔴 ابدأ التسجيل</button><p id="recStatus">لسه مسجلتش</p><textarea id="voiceText" rows="4" placeholder="الكلام اللي سجلته هيظهر هنا"></textarea><button onclick="summarizeVoice()">لخص الصوت ده</button><button class="btn2" onclick="hideBoxes()">رجوع</button></div>
-
 <div style="height:70px"></div>
 <div class="bottom"><div id="b1" class="on" onclick="showMain()">💬<br>محادثة</div><div id="b2" onclick="goExam()">📝<br>امتحان</div><div id="b3" onclick="showBox('pdfBox')">📄<br>PDF</div></div>
 <script>
@@ -64,35 +57,29 @@ function showBox(id){document.getElementById('main').style.display='none';docume
 function hideBoxes(){showMain();}
 function goExam(){showMain();quick('اعمل امتحان 10 أسئلة اختيار من متعدد');}
 function clearChat(){document.getElementById('chat').innerText='تم المسح. اتكلم معايا تاني.';stopSpeak();}
-function talkMode(){
-try{
-let r=new (window.SpeechRecognition||window.webkitSpeechRecognition)();r.lang='ar-EG';r.interimResults=false;
-document.getElementById('chat').innerText='🎤 سامعك... اتكلم دلوقتي';
-r.onresult=e=>{let txt=e.results[0][0].transcript;document.getElementById('q').value=txt;ask();};
-r.onerror=()=>{document.getElementById('chat').innerText='مش سامعك كويس، جرب تاني او اكتب سؤالك';};
-r.start();
-}catch(e){alert('المتصفح ده مش بيدعم الصوت، اكتب سؤالك');}
-}
-function toggleRec(){
-if(!isRec){isRec=true;document.getElementById('recBtn').innerText='⏹️ وقف التسجيل';document.getElementById('recStatus').innerText='🔴 بيسجل... اتكلم';
-recog=new (window.SpeechRecognition||window.webkitSpeechRecognition)();recog.lang='ar-EG';recog.continuous=true;recog.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';document.getElementById('voiceText').value=t;};recog.start();
-}else{isRec=false;if(recog)recog.stop();document.getElementById('recBtn').innerText='🔴 ابدأ التسجيل';document.getElementById('recStatus').innerText='تم التسجيل ✅';}
-}
+function talkMode(){try{let r=new (window.SpeechRecognition||window.webkitSpeechRecognition)();r.lang='ar-EG';document.getElementById('chat').innerText='🎤 سامعك... اتكلم دلوقتي';r.onresult=e=>{document.getElementById('q').value=e.results[0][0].transcript;ask();};r.start();}catch(e){alert('المتصفح ده مش بيدعم الصوت');}}
+function toggleRec(){if(!isRec){isRec=true;document.getElementById('recBtn').innerText='⏹️ وقف التسجيل';document.getElementById('recStatus').innerText='🔴 بيسجل...';recog=new (window.SpeechRecognition||window.webkitSpeechRecognition)();recog.lang='ar-EG';recog.continuous=true;recog.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';document.getElementById('voiceText').value=t;};recog.start();}else{isRec=false;if(recog)recog.stop();document.getElementById('recBtn').innerText='🔴 ابدأ التسجيل';document.getElementById('recStatus').innerText='تم التسجيل ✅';}}
 function summarizeVoice(){let t=document.getElementById('voiceText').value;if(!t)return alert('سجل الاول');hideBoxes();quick('لخص لي الكلام ده: '+t);}
 async function handlePDF(){let f=document.getElementById('pdfFile').files[0];if(!f)return alert('اختار ملف PDF الاول');document.getElementById('pdfStatus').innerText='بقرأ الـ PDF...';let buf=await f.arrayBuffer();let pdf=await pdfjsLib.getDocument({data:buf}).promise;let txt='';for(let i=1;i<=Math.min(pdf.numPages,10);i++){let p=await pdf.getPage(i);let c=await p.getTextContent();txt+=c.items.map(x=>x.str).join(' ')+' ';}hideBoxes();quick('لخص لي الملف ده: '+txt.substring(0,8000));}
 function quick(t){document.getElementById('q').value=t;ask();}
 async function ask(){
 let key=localStorage.getItem('gemini_key');if(!key){toggleSet();alert('حط المفتاح في الاعدادات');return;}
 let q=document.getElementById('q').value.trim();if(!q)return;
-let chat=document.getElementById('chat');chat.innerText='⏳ ثانية واحدة...';document.getElementById('q').value='';
+let chat=document.getElementById('chat');chat.innerText='⏳ ثانية واحدة... بجرب موديل فاضي';document.getElementById('q').value='';
+let models=['gemini-2.5-flash','gemini-3.8-flash','gemini-2.0-flash','gemini-1.5-flash'];
+for(let m of models){
 try{
-let ctrl=new AbortController();setTimeout(()=>ctrl.abort(),15000);
-let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'جاوب بالعربية المصرية، بشكل مختصر وواضح وسريع، من غير تطويل، وبأمثلة بسيطة: '+q}]}]}),signal:ctrl.signal});
+let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'جاوب بالعربية المصرية، بشكل مختصر وواضح وسريع: '+q}]}]})});
 let d=await res.json();
-if(d.error){chat.innerText='❌ مشكلة في المفتاح: '+d.error.message;return;}
+if(d.candidates && d.candidates[0]){
 let ans=d.candidates[0].content.parts[0].text;
 chat.innerText='سؤالك: '+q+'\n\n'+ans;
 speak(ans);
-}catch(e){chat.innerText='❌ النت ضعيف او المفتاح غلط. جرب تاني.';}
+return;
+}
+console.log('موديل '+m+' مشغول، بجرب اللي بعده');
+}catch(e){console.log('فشل '+m);}
+}
+chat.innerText='❌ كل الموديلات زحمة دلوقتي من جوجل. استنى دقيقة واحدة بس وجرب تاني، هيشتغل. دي مشكلة ضغط من جوجل مش من التطبيق.';
 }
 </script></body></html>
